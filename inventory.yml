@@ -1,0 +1,17 @@
+---
+all:
+  children:
+    DC1:
+      children:
+        spine:
+          hosts:
+            Spine-01:
+              ansible_host: 192.168.200.50
+            spine-02:
+              ansible_host: 192.168.200.51
+        leaf:
+          hosts:
+            Leaf-01:
+              ansible_host: 192.168.200.52
+            Leaf-02:
+              ansible_host: 192.168.200.53

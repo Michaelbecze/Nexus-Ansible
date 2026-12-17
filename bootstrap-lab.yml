@@ -1,0 +1,15 @@
+- name: Build full device configs
+  hosts: leaf
+  gather_facts: false
+  vars:
+  tasks:
+
+    - name: Remove nv overlay
+      cisco.nxos.nxos_feature:
+        feature: nv overlay
+        state: disabled
+    
+    - name: enable nv overlay
+      cisco.nxos.nxos_feature:
+        feature: nv overlay
+        state: enabled

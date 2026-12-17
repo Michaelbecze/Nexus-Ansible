@@ -1,0 +1,11 @@
+- name: Build full device configs
+  hosts: DC1
+  gather_facts: false
+  vars:
+  tasks:
+
+    - name: create a new user
+      cisco.nxos.nxos_user:
+        name: michael
+        hashed_password:
+        state: present
