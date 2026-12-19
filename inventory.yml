@@ -15,3 +15,13 @@ all:
               ansible_host: 192.168.200.52
             Leaf-02:
               ansible_host: 192.168.200.53
+
+    DC2:
+      children:
+        spine:
+          hosts:
+            nx-01:
+              ansible_host: 192.168.200.60
+            nx-02:
+              ansible_host: 192.168.200.61
+
