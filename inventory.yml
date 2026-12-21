@@ -18,10 +18,10 @@ all:
 
     DC2:
       children:
-        spine:
+        HQ:
           hosts:
             nx-01:
-              ansible_host: 192.168.200.60
+              ansible_host: 192.168.0.60
             nx-02:
-              ansible_host: 192.168.200.61
+              ansible_host: 192.168.0.61
 

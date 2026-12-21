@@ -1,0 +1,6 @@
+---
+- name: create a new user
+  cisco.nxos.nxos_user: 
+    name: michael-admin
+    configured_password: "{{ lookup('ansible.builtin.env', 'Pass') }}"
+    state: present
