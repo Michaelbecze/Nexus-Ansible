@@ -6,11 +6,11 @@
         description: "{{ item.description }}"
         enabled: true
   loop: "{{ p2p_links }}"
+
 - name: configure interface IP address
   cisco.nxos.nxos_l3_interfaces:
     config:
       - name: "{{ item.interface }}"
         ipv4:
-          - address: "{{ item.ip }}"
-            ip_network_mask: "{{ item.mask }}"
+          - address: "{{ item.ip }}/{{ item.mask }}"
   loop: "{{ p2p_links }}"

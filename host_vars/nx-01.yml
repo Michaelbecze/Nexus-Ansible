@@ -10,6 +10,9 @@ p2p_links:
 
 bgp_neighbors:
   - peer_ip: 10.0.0.0
-    peer_asn: 65002
+    peer_asn: 65001
     description: nx-02
-    ebgp_multihop: 5
+
+vxlan_networks:
+  - vni: 6000
+    rd: 65001:60

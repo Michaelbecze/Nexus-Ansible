@@ -1,6 +1,6 @@
 loopback1: 10.0.0.0/32
 router_id: 192.168.0.60
-bgp_asn: 65000
+bgp_asn: 65001
 
 p2p_links:
   - interface: Ethernet1/1 
@@ -12,4 +12,8 @@ bgp_neighbors:
   - peer_ip: 10.0.0.1
     peer_asn: 65001
     description: nx-01
-    ebgp_multihop: 5
+
+vxlan_networks:
+  - vni: 6000
+    rd: 65001:60
+

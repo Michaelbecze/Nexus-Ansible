@@ -1,0 +1,46 @@
+---
+- name: Enable features
+  cisco.nxos.nxos_feature:
+    feature: "{{ item }}"
+    state: enabled
+  loop:
+    - bgp
+    - nv overlay
+    - vn-segment-vlan-based
+
+- name: Enable EVPN
+  cisco.nxos.nxos_evpn_global:
+    nv_overlay_evpn: true
+
+- name: Eanble and Configure BGP
+  cisco.nxos.nxos_bgp_global:
+    config:
+      as_number: "{{ bgp_asn }}"
+      router_id: "{{ router_id }}"
+      log_neighbor_changes: true
+      neighbors:
+        - neighbor_address: "{{ item.peer_ip }}"
+          remote_as: "{{ item.peer_asn }}"
+    state: overridden
+  loop: "{{ bgp_neighbors }}"
+
+- name: Enable EVPN address family
+  cisco.nxos.nxos_bgp_address_family:
+    config:
+      as_number: "{{ bgp_asn }}"
+      address_family:
+        - afi: l2vpn
+          safi: evpn
+    state: overridden
+
+- name: Activate EVPN on each neighbor
+  cisco.nxos.nxos_bgp_neighbor_address_family:
+    config:
+      as_number: "{{ bgp_asn }}"
+      neighbors:
+        - neighbor_address: "{{ item.peer_ip }}"
+          address_family:
+            - afi: l2vpn
+              safi: evpn
+    state: overridden
+  loop: "{{ bgp_neighbors }}"
