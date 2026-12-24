@@ -32,25 +32,26 @@
       vrfs: "{{ bgp_vrf_list }}"
     state: overridden
 
+- name: Build VRF address family list
+  ansible.builtin.set_fact:
+    bgp_vrf_af_list: "{{ bgp_vrf_af_list | default([]) + [{'afi': 'ipv4', 'safi': 'unicast', 'vrf': item.vrf, 'advertise_l2vpn_evpn': true}] }}"
+  loop: "{{ tenants }}"
+
 - name: Enable EVPN address family
   cisco.nxos.nxos_bgp_address_family:
     config:
       as_number: "{{ bgp_asn }}"
-      address_family:
-        - afi: l2vpn
-          safi: evpn
+      address_family: "{{ [{'afi': 'l2vpn', 'safi': 'evpn'}] + bgp_vrf_af_list }}"
     state: overridden
+
+- name: Build neighbor EVPN address family list
+  ansible.builtin.set_fact:
+    bgp_nbr_af_list: "{{ bgp_nbr_af_list | default([]) + [{'neighbor_address': item.peer_ip, 'address_family': [{'afi': 'l2vpn', 'safi': 'evpn', 'send_community': {'both': true}}]}] }}"
+  loop: "{{ bgp_neighbors }}"
 
 - name: Activate EVPN on each neighbor
   cisco.nxos.nxos_bgp_neighbor_address_family:
     config:
       as_number: "{{ bgp_asn }}"
-      neighbors:
-        - neighbor_address: "{{ item.peer_ip }}"
-          address_family:
-            - afi: l2vpn
-              safi: evpn
-              send_community:
-                both: true
+      neighbors: "{{ bgp_nbr_af_list }}"
     state: overridden
-  loop: "{{ bgp_neighbors }}"
