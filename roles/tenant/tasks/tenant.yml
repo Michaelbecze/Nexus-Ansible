@@ -1,0 +1,86 @@
+---
+- name: "{{ tenant.vrf }} - create L3VNI VLAN"
+  cisco.nxos.nxos_vlans:
+    config:
+      - vlan_id: "{{ tenant.l3vni_vlan }}"
+        name: "{{ tenant.vrf }}-L3VNI"
+        mapped_vni: "{{ tenant.l3vni }}"
+    state: replaced
+
+- name: "{{ tenant.vrf }} - create L2 VLANs and map VNIs"
+  cisco.nxos.nxos_vlans:
+    config:
+      - vlan_id: "{{ item.vlan }}"
+        name: "{{ item.name }}"
+        mapped_vni: "{{ item.vni }}"
+    state: replaced
+  loop: "{{ tenant.networks }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: "{{ tenant.vrf }} - VRF with L3VNI"
+  cisco.nxos.nxos_config:
+    parents: "vrf context {{ tenant.vrf }}"
+    lines:
+      - "vni {{ tenant.l3vni }}"
+      - rd auto
+
+- name: "{{ tenant.vrf }} - EVPN route-targets for VRF"
+  cisco.nxos.nxos_config:
+    parents:
+      - "vrf context {{ tenant.vrf }}"
+      - address-family ipv4 unicast
+    lines:
+      - route-target both auto
+      - route-target both auto evpn
+
+- name: "{{ tenant.vrf }} - L3VNI SVI"
+  cisco.nxos.nxos_config:
+    parents: "interface Vlan{{ tenant.l3vni_vlan }}"
+    lines:
+      - no shutdown
+      - "vrf member {{ tenant.vrf }}"
+      - ip forward
+      - no ip redirects
+
+- name: "{{ tenant.vrf }} - anycast gateway SVIs"
+  cisco.nxos.nxos_config:
+    parents: "interface Vlan{{ item.vlan }}"
+    lines:
+      - no shutdown
+      - "description {{ item.name }}"
+      - "vrf member {{ tenant.vrf }}"
+      - no ip redirects
+      - "ip address {{ item.gateway }}"
+      - fabric forwarding mode anycast-gateway
+  loop: "{{ tenant.networks }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: "{{ tenant.vrf }} - NVE member VNIs"
+  cisco.nxos.nxos_vxlan_vtep_vni:
+    interface: nve1
+    vni: "{{ item.vni }}"
+    ingress_replication: bgp
+    state: present
+  loop: "{{ tenant.networks }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: "{{ tenant.vrf }} - NVE L3VNI"
+  cisco.nxos.nxos_vxlan_vtep_vni:
+    interface: nve1
+    vni: "{{ tenant.l3vni }}"
+    assoc_vrf: true
+    state: present
+
+- name: "{{ tenant.vrf }} - EVPN L2VNI RD/RT"
+  cisco.nxos.nxos_evpn_vni:
+    vni: "{{ item.vni }}"
+    route_distinguisher: auto
+    route_target_both: auto
+    state: present
+  loop: "{{ tenant.networks }}"
+  loop_control:
+    label: "{{ item.name }}"
+

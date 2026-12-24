@@ -6,6 +6,7 @@
     - role: interface
     - role: ospf
     - role: bgp
+    - role: vxlan
 
 
 

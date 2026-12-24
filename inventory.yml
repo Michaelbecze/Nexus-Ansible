@@ -25,3 +25,6 @@ all:
             nx-02:
               ansible_host: 192.168.0.61
 
+    tenant-networks:
+      children:
+        HQ:

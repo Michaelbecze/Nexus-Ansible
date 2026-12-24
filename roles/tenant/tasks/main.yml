@@ -1,0 +1,21 @@
+---
+- name: Enable tenant features
+  cisco.nxos.nxos_feature:
+    feature: "{{ item }}"
+    state: enabled
+  loop:
+    - interface-vlan
+    - vn-segment-vlan-based
+    - nv overlay
+
+- name: Set anycast gateway MAC
+  cisco.nxos.nxos_config:
+    lines:
+      - "fabric forwarding anycast-gateway-mac {{ anycast_gateway_mac }}"
+
+- name: Deploy each tenant
+  ansible.builtin.include_tasks: tenant.yml
+  loop: "{{ tenants }}"
+  loop_control:
+    loop_var: tenant
+    label: "{{ tenant.vrf }}"

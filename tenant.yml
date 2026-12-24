@@ -1,0 +1,6 @@
+---
+- name: Deploy tenant networks
+  hosts: tenant-networks
+  gather_facts: false
+  roles:
+    - role: tenant

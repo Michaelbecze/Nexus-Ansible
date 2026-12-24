@@ -12,17 +12,25 @@
   cisco.nxos.nxos_evpn_global:
     nv_overlay_evpn: true
 
-- name: Eanble and Configure BGP
+- name: Build BGP neighbor list
+  ansible.builtin.set_fact:
+    bgp_nbr_list: "{{ bgp_nbr_list | default([]) + [{'neighbor_address': item.peer_ip, 'remote_as': item.peer_asn, 'update_source': 'loopback1'}] }}"
+  loop: "{{ bgp_neighbors }}"
+
+- name: Build BGP VRF list
+  ansible.builtin.set_fact:
+    bgp_vrf_list: "{{ bgp_vrf_list | default([]) + [{'vrf': item.vrf}] }}"
+  loop: "{{ tenants }}"
+
+- name: Enable and Configure BGP
   cisco.nxos.nxos_bgp_global:
     config:
       as_number: "{{ bgp_asn }}"
       router_id: "{{ router_id }}"
       log_neighbor_changes: true
-      neighbors:
-        - neighbor_address: "{{ item.peer_ip }}"
-          remote_as: "{{ item.peer_asn }}"
+      neighbors: "{{ bgp_nbr_list }}"
+      vrfs: "{{ bgp_vrf_list }}"
     state: overridden
-  loop: "{{ bgp_neighbors }}"
 
 - name: Enable EVPN address family
   cisco.nxos.nxos_bgp_address_family:
@@ -42,5 +50,7 @@
           address_family:
             - afi: l2vpn
               safi: evpn
+              send_community:
+                both: true
     state: overridden
   loop: "{{ bgp_neighbors }}"

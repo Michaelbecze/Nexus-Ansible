@@ -1,5 +1,4 @@
-loopback1: 10.0.0.0/32
-router_id: 192.168.0.60
+router_id: 192.168.0.61
 bgp_asn: 65001
 
 p2p_links:
@@ -7,13 +6,19 @@ p2p_links:
     description: "P2P to nx-01"
     ip: 10.1.1.2
     mask: 30
+  - interface: loopback0
+    description: "EVPN BGP Source"
+    ip: 10.0.255.0
+    mask: 32
+  - interface: loopback1
+    description: "NVE Source"
+    ip: 10.0.0.0
+    mask: 32
     
 bgp_neighbors:
   - peer_ip: 10.0.0.1
     peer_asn: 65001
     description: nx-01
 
-vxlan_networks:
-  - vni: 6000
-    rd: 65001:60
+
 

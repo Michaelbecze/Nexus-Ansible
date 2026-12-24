@@ -1,0 +1,10 @@
+---
+anycast_gateway_mac: 0000.2222.3333
+
+tenants:
+  - vrf: TENANT-1
+    l3vni: 50001
+    l3vni_vlan: 3001
+    networks:
+      - { vlan: 10, name: T1-WEB, vni: 10010, gateway: 10.10.10.1/24 }
+      - { vlan: 20, name: T1-APP, vni: 10020, gateway: 10.10.20.1/24 }
