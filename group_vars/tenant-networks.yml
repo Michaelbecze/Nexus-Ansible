@@ -8,3 +8,6 @@ tenants:
     networks:
       - { vlan: 10, name: T1-WEB, vni: 10010, gateway: 10.10.10.1/24 }
       - { vlan: 20, name: T1-APP, vni: 10020, gateway: 10.10.20.1/24 }
+    l2_networks:
+      - { vlan: 30, name: T1-DMZ, vni: 10030 }
+
