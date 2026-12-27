@@ -7,6 +7,7 @@
     - bgp
     - nv overlay
     - vn-segment-vlan-based
+    - interface-vlan
 
 - name: Enable EVPN
   cisco.nxos.nxos_evpn_global:

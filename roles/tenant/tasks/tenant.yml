@@ -1,22 +1,8 @@
 ---
-- name: "{{ tenant.vrf }} - create L3VNI VLAN"
-  cisco.nxos.nxos_vlans:
-    config:
-      - vlan_id: "{{ tenant.l3vni_vlan }}"
-        name: "{{ tenant.vrf }}-L3VNI"
-        mapped_vni: "{{ tenant.l3vni }}"
-    state: replaced
-
-- name: "{{ tenant.vrf }} - create L2 VLANs and map VNIs"
-  cisco.nxos.nxos_vlans:
-    config:
-      - vlan_id: "{{ item.vlan }}"
-        name: "{{ item.name }}"
-        mapped_vni: "{{ item.vni }}"
-    state: replaced
-  loop: "{{ tenant.networks }}"
-  loop_control:
-    label: "{{ item.name }}"
+- name: Build Tenant VRF List
+  ansible.builtin.set_fact:
+    tenant_vrf_list: "{{ tenant_vrf_list | default([]) + [{'vrf': item.vrf, 'l3vni': item.l3vni}] }}"
+  loop: "{{ tenants }}"
 
 - name: "{{ tenant.vrf }} - VRF with L3VNI"
   cisco.nxos.nxos_config:
@@ -53,7 +39,7 @@
       - no ip redirects
       - "ip address {{ item.gateway }}"
       - fabric forwarding mode anycast-gateway
-  loop: "{{ tenant.networks }}"
+  loop: "{{ tenant.networks | default([], true) }}"
   loop_control:
     label: "{{ item.name }}"
 
@@ -63,7 +49,7 @@
     vni: "{{ item.vni }}"
     ingress_replication: bgp
     state: present
-  loop: "{{ tenant.l2_networks }}"
+  loop: "{{ tenant.l2_networks | default([], true) }}"
   loop_control:
     label: "{{ item.name }}"
 
@@ -73,7 +59,7 @@
     vni: "{{ item.vni }}"
     ingress_replication: bgp
     state: present
-  loop: "{{ tenant.networks }}"
+  loop: "{{ tenant.networks | default([], true) }}"
   loop_control:
     label: "{{ item.name }}"
 
@@ -90,7 +76,7 @@
     route_distinguisher: auto
     route_target_both: auto
     state: present
-  loop: "{{ tenant.networks }}"
+  loop: "{{ tenant.networks | default([], true) }}"
   loop_control:
     label: "{{ item.name }}"
 
