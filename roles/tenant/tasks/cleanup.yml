@@ -16,6 +16,14 @@
           + tenants | map(attribute='l2_networks', default=[]) | select('iterable') | flatten | map(attribute='vni') | list)
          | map('string') | list }}
 
+- name: print desired tenant lists
+  ansible.builtin.debug:
+    msg:
+      - "want_vrfs: {{ want_vrfs }}"
+      - "want_svis: {{ want_svis }}"
+      - "want_vlans: {{ want_vlans }}"
+      - "want_nve_vnis: {{ want_nve_vnis }}"
+
 - name: Read VRF membership of interfaces
   cisco.nxos.nxos_vrf_interfaces:
     state: gathered
@@ -45,7 +53,6 @@
          | map('regex_replace', '^', 'no ') | list }}
   when: stale_nve | length > 0
 
-# EVPN VNIs
 - name: Read EVPN VNIs
   cisco.nxos.nxos_command:
     commands: show running-config | section ^evpn
@@ -62,7 +69,6 @@
          | map('regex_replace', '^', 'no ') | list }}
   when: stale_evpn | length > 0
 
-# VLANs: VLANs mapped to a vni (tenant VLANs) that are not wanted
 - name: Read VLANs
   cisco.nxos.nxos_vlans:
     state: gathered
@@ -73,9 +79,8 @@
     config:
       - vlan_id: "{{ item }}"
     state: deleted
-  loop: "{{ have_vlans.gathered | selectattr('mapped_vni', 'defined') | map(attribute='vlan_id') | reject('in', want_vlans) | list }}"
+  loop: "{{ have_vlans.gathered | map(attribute='vlan_id') | reject('in', want_vlans) | list }}"
 
-# VRFs: tenant VRFs (they have a vni) that are not wanted
 - name: Read VRFs
   cisco.nxos.nxos_vrf_global:
     state: gathered
