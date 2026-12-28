@@ -4,31 +4,8 @@
     lines:
       - "fabric forwarding anycast-gateway-mac {{ anycast_gateway_mac }}"
 
-- name: Build L3VNI VLAN list
-  ansible.builtin.set_fact:
-    l3vni_vlans: "{{ l3vni_vlans | default([]) + [{'vlan_id': item.l3vni_vlan, 'name': item.vrf ~ '-L3VNI', 'mapped_vni': item.l3vni}] }}"
-  loop: "{{ tenants }}"
-  loop_control:
-    label: "{{ item.vrf }}"
-
-- name: Build L3 VLAN list
-  ansible.builtin.set_fact:
-    l3_vlans: "{{ l3_vlans | default([]) + [{'vlan_id': item.vlan, 'name': item.name, 'mapped_vni': item.vni}] }}"
-  loop: "{{ tenants | map(attribute='networks', default=[]) | select('iterable') | flatten }}"
-  loop_control:
-    label: "{{ item.name }}"
-
-- name: Build L2 VLAN list
-  ansible.builtin.set_fact:
-    l2_vlans: "{{ l2_vlans | default([]) + [{'vlan_id': item.vlan, 'name': item.name, 'mapped_vni': item.vni}] }}"
-  loop: "{{ tenants | map(attribute='l2_networks', default=[]) | select('iterable') | flatten }}"
-  loop_control:
-    label: "{{ item.name }}"
-
-- name: Configure all tenant VLANs
-  cisco.nxos.nxos_vlans:
-    config: "{{ l3vni_vlans | default([]) + l3_vlans | default([]) + l2_vlans | default([]) }}"
-    state: overridden
+- name: Remove stale tenant config
+  ansible.builtin.include_tasks: cleanup.yml
 
 - name: Deploy each tenant
   ansible.builtin.include_tasks: tenant.yml

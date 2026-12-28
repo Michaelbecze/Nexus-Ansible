@@ -7,15 +7,16 @@ tenants:
     l3vni_vlan: 3001
     networks:
       - { vlan: 10, name: T1-WEB, vni: 10010, gateway: 10.10.10.1/24 }
-      - { vlan: 20, name: T1-APP, vni: 10020, gateway: 10.10.20.1/24 }
     l2_networks:
       - { vlan: 30, name: T1-DMZ-1, vni: 10030 }
       - { vlan: 40, name: T1-DMZ-2, vni: 10040 }
+  
   - vrf: TENANT-2
     l3vni: 50002
     l3vni_vlan: 3002
     networks:
       - { vlan: 90, name: T2-WEB, vni: 10090, gateway: 10.10.10.1/24 }
     l2_networks:
+      - { vlan: 100, name: T2-DMZ-1, vni: 10100 }
 
 

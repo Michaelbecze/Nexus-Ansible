@@ -1,8 +1,33 @@
 ---
-- name: Build Tenant VRF List
-  ansible.builtin.set_fact:
-    tenant_vrf_list: "{{ tenant_vrf_list | default([]) + [{'vrf': item.vrf, 'l3vni': item.l3vni}] }}"
-  loop: "{{ tenants }}"
+- name: "{{ tenant.vrf }} - create L3VNI VLAN"
+  cisco.nxos.nxos_vlans:
+    config:
+      - vlan_id: "{{ tenant.l3vni_vlan }}"
+        name: "{{ tenant.vrf }}-L3VNI"
+        mapped_vni: "{{ tenant.l3vni }}"
+    state: replaced
+
+- name: "{{ tenant.vrf }} - create L3 VLANs and map VNIs"
+  cisco.nxos.nxos_vlans:
+    config:
+      - vlan_id: "{{ item.vlan }}"
+        name: "{{ item.name }}"
+        mapped_vni: "{{ item.vni }}"
+    state: replaced
+  loop: "{{ tenant.networks | default([], true) }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: "{{ tenant.vrf }} - create L2 VLANs and map VNIs"
+  cisco.nxos.nxos_vlans:
+    config:
+      - vlan_id: "{{ item.vlan }}"
+        name: "{{ item.name }}"
+        mapped_vni: "{{ item.vni }}"
+    state: replaced
+  loop: "{{ tenant.l2_networks | default([], true) }}"
+  loop_control:
+    label: "{{ item.name }}"
 
 - name: "{{ tenant.vrf }} - VRF with L3VNI"
   cisco.nxos.nxos_config:
